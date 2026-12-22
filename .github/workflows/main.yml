@@ -9,14 +9,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Unpack mod
-        run: unzip -q "$(ls PonyMod*.zip | head -n 1)" 'src/*' -d project
       - name: Download Forge MDK
         run: |
           curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
           unzip -q mdk.zip -d mdk
+      - name: Sort files
+        run: |
           rm -rf mdk/src
-          cp -r project/src mdk/src
+          J=mdk/src/main/java/com/ponymod
+          R=mdk/src/main/resources
+          mkdir -p $J $R/META-INF $R/assets/ponymod/lang $R/assets/ponymod/textures
+          cp *.java $J/
+          cp mods.toml $R/META-INF/
+          cp pack.mcmeta $R/
+          cp en_us.json ru_ru.json $R/assets/ponymod/lang/
+          cp white.png $R/assets/ponymod/textures/
       - name: Build
         run: |
           cd mdk
