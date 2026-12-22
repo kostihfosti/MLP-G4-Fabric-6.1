@@ -9,20 +9,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Find src
-        run: |
-          J=$(find . -type d -path '*/src/main/java' | head -n 1)
-          if [ -z "$J" ]; then
-            echo "Папка src не найдена. Загрузите её в репозиторий."
-            exit 1
-          fi
-          echo "SRC=$(realpath "$J/../..")" >> "$GITHUB_ENV"
+      - name: Unpack mod
+        run: unzip -q "$(ls PonyMod*.zip | head -n 1)" 'src/*' -d project
       - name: Download Forge MDK
         run: |
           curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
           unzip -q mdk.zip -d mdk
           rm -rf mdk/src
-          cp -r "$SRC" mdk/src
+          cp -r project/src mdk/src
       - name: Build
         run: |
           cd mdk
